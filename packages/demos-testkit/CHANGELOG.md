@@ -1,5 +1,10 @@
 # nova-demos-tool-testkit
 
+## 2026.12.0
+
+### UPDATED
+- Nova 0.61.1, which points the support request form at the `SPONSOR_EXEMPT` file for heavy contributors and refreshes GitHub workflows, ignore rules, and repository conventions.
+
 ## 2026.11.2
 
 ### UPDATED

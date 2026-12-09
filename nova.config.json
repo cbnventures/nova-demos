@@ -483,9 +483,7 @@
       "bundles": [
         "nova"
       ],
-      "patterns": [
-        "graphify-out/"
-      ]
+      "patterns": []
     }
   },
   "agents": [
@@ -493,6 +491,19 @@
     "codex"
   ],
   "recipes": {
+    "docker": {
+      "sync-image": {
+        "enabled": true
+      }
+    },
+    "docker-hub": {
+      "sync-identity": {
+        "enabled": true
+      },
+      "sync-policies": {
+        "enabled": true
+      }
+    },
     "github": {
       "sync-actions": {
         "enabled": true
@@ -513,6 +524,11 @@
         "enabled": true
       },
       "sync-security": {
+        "enabled": true
+      }
+    },
+    "github-action": {
+      "sync-identity": {
         "enabled": true
       }
     },
@@ -539,10 +555,18 @@
             "thumbnailDatabase": true
           }
         }
+      },
+      "sync-versions": {
+        "enabled": true
       }
     },
     "nova-config": {
       "normalize-order": {
+        "enabled": true
+      }
+    },
+    "pfsense": {
+      "sync-identity": {
         "enabled": true
       }
     },
@@ -565,6 +589,11 @@
     },
     "tsconfig": {
       "sync-references": {
+        "enabled": true
+      }
+    },
+    "xcodegen": {
+      "exclude-agent-folders": {
         "enabled": true
       }
     },
@@ -980,7 +1009,8 @@
         "demo-marshal",
         "demo-sentinel",
         "demo-signal",
-        "nova-demos-tool-testkit"
+        "nova-demos-tool-testkit",
+        "nova-demos-project"
       ]
     },
     "lockStepVersioning": true,
