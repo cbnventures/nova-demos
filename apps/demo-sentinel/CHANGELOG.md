@@ -1,5 +1,11 @@
 # demo-sentinel
 
+## 2026.12.1
+
+### UPDATED
+- Nova and Docusaurus preset to 0.62.1, refreshing GitHub publish workflow timeouts and documentation conventions.
+- Direct dependency `glob` (15.0.3) for security updates.
+
 ## 2026.12.0
 
 ### UPDATED

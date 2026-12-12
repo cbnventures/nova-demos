@@ -1,5 +1,11 @@
 # demo-marshal
 
+## 2026.12.1
+
+### UPDATED
+- Direct dependency `glob` (15.0.3) for security updates.
+- Nova and Docusaurus preset to 0.62.1, refreshing GitHub publish workflow timeouts and documentation conventions.
+
 ## 2026.12.0
 
 ### UPDATED

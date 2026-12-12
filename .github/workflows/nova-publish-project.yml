@@ -34,7 +34,7 @@ env:
 jobs:
   build:
     runs-on: "ubuntu-24.04"
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: "read"
     outputs:
@@ -69,7 +69,7 @@ jobs:
 
       - name: "Check project"
         id: "nova-check"
-        timeout-minutes: 30
+        timeout-minutes: 60
         env:
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
         run: |
@@ -81,13 +81,13 @@ jobs:
 
       - name: "Build project"
         id: "nova-build"
-        timeout-minutes: 30
+        timeout-minutes: 60
         run: |
           npm run build -- --workspace nova-demos-app-website --artifact website
         working-directory: "${{ env.ROOT_DIR }}"
 
       - name: "Validate build artifacts"
-        timeout-minutes: 30
+        timeout-minutes: 60
         run: |
           set -euo pipefail
 
@@ -180,7 +180,7 @@ jobs:
 
       - name: "Upload assembled artifact (website)"
         uses: "actions/upload-artifact@v7"
-        timeout-minutes: 30
+        timeout-minutes: 60
         with:
           name: "artifact-website"
           retention-days: 1
@@ -221,7 +221,7 @@ jobs:
   publish-cloudflare-pages-apps-website:
     needs: "build"
     runs-on: "ubuntu-24.04"
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: "read"
     outputs:
@@ -269,14 +269,14 @@ jobs:
 
       - name: "Download build artifacts"
         uses: "actions/download-artifact@v8"
-        timeout-minutes: 30
+        timeout-minutes: 60
         with:
           name: "artifact-website"
           path: "build/website"
 
       - name: "Deploy to Cloudflare Pages"
         if: "${{ env.PUBLISH == 'true' }}"
-        timeout-minutes: 30
+        timeout-minutes: 60
         env:
           CLOUDFLARE_API_TOKEN: "${{ secrets.PROJECT_CLOUDFLARE_DEPLOY_TOKEN }}"
           CLOUDFLARE_ACCOUNT_ID: "${{ vars.PROJECT_CLOUDFLARE_ACCOUNT_ID }}"

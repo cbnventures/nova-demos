@@ -1,5 +1,11 @@
 # nova-demos-app-website
 
+## 2026.12.1
+
+### UPDATED
+- Nova to 0.62.1, refreshing GitHub publish workflow timeouts and documentation conventions.
+- Direct dependency `astro` (7.5.1) for security updates.
+
 ## 2026.12.0
 
 ### UPDATED
