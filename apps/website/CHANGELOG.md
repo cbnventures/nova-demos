@@ -1,5 +1,10 @@
 # nova-demos-app-website
 
+## 2026.12.2
+
+### UPDATED
+- Nova to 0.65.0, refreshing Docker health check conventions.
+
 ## 2026.12.1
 
 ### UPDATED

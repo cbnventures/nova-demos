@@ -258,8 +258,11 @@ const config: DocusaurusNovaConfig = {
       },
 
       // Analytics.
-      analytics: {
-        gtm: undefined,
+      analytics: {},
+
+      // CookieGate (demo banner, nothing saved or sent).
+      cookieGate: {
+        demo: true,
       },
 
       // Search.

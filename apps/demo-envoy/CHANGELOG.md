@@ -1,5 +1,13 @@
 # demo-envoy
 
+## 2026.12.2
+
+### UPDATED
+- Nova and Docusaurus Preset Nova to 0.65.0, refreshing Docker health check conventions.
+
+### ADDED
+- Demo CookieGate banner through the preset's `cookieGate: { demo: true }` option, with a working preferences panel and **Your Privacy Choices** footer button that save and send nothing, replacing the removed `analytics.gtm` setting.
+
 ## 2026.12.1
 
 ### UPDATED
