@@ -1,5 +1,10 @@
 # nova-demos-app-website
 
+## 2026.12.3
+
+### UPDATED
+- Nova to 0.66.0.
+
 ## 2026.12.2
 
 ### UPDATED

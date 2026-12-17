@@ -1,5 +1,10 @@
 # nova-demos-tool-testkit
 
+## 2026.12.3
+
+### UPDATED
+- Nova and Docusaurus Preset Nova to 0.66.0, adding automatic embedded privacy policy pass-through for CookieGate v2.0.0+.
+
 ## 2026.12.2
 
 ### UPDATED
