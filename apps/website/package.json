@@ -1,6 +1,6 @@
 {
   "name": "nova-demos-app-website",
-  "version": "2026.12.3",
+  "version": "2026.12.4",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -14,7 +14,7 @@
     "check:astro": "astro check --tsconfig tsconfig.astro.json",
     "check:types-config": "nova utility type-check --project tsconfig.config.json",
     "check:types-tests": "nova utility type-check --project tsconfig.tests.json",
-    "check:test": "vitest run",
+    "check:coverage": "vitest run --coverage",
     "build": "nova utility run-scripts --sequential --node-env production \"build:*\"",
     "build:site": "astro build",
     "clean": "nova utility run-scripts --sequential \"clean:*\"",
@@ -24,13 +24,14 @@
     "node": "^22 || ^24 || ^26"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.66.0",
+    "@cbnventures/nova": "0.70.2",
     "astro": "7.5.1",
     "cookie": "2.0.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",
     "@types/node": "24.19.2",
+    "@vitest/coverage-v8": "4.1.12",
     "eslint": "9.39.5",
     "shx": "0.4.0",
     "typescript": "6.0.3",

@@ -1,6 +1,6 @@
 {
   "name": "nova-demos-tool-testkit",
-  "version": "2026.12.3",
+  "version": "2026.12.4",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -9,17 +9,18 @@
     "check:lint": "eslint ./ --max-warnings=0",
     "check:types-tests": "nova utility type-check --project tsconfig.tests.json",
     "check:types-config": "nova utility type-check --project tsconfig.config.json",
-    "check:test": "vitest run"
+    "check:coverage": "vitest run --coverage"
   },
   "engines": {
     "node": "^22 || ^24 || ^26"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.66.0"
+    "@cbnventures/nova": "0.70.2"
   },
   "devDependencies": {
-    "@cbnventures/docusaurus-preset-nova": "0.66.0",
+    "@cbnventures/docusaurus-preset-nova": "0.70.2",
     "@types/node": "24.9.1",
+    "@vitest/coverage-v8": "4.1.11",
     "eslint": "9.39.5",
     "glob": "15.0.3",
     "typescript": "6.0.3",

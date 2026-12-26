@@ -1,4 +1,5 @@
 import { deepStrictEqual, strictEqual } from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 import { describe, it } from 'vitest';
@@ -23,9 +24,16 @@ import type {
   Tests_LocaleCoverage_LocaleCoverage_BundleFiles,
   Tests_LocaleCoverage_LocaleCoverage_BundleMessage,
   Tests_LocaleCoverage_LocaleCoverage_BundleMissing,
+  Tests_LocaleCoverage_LocaleCoverage_CodeBundle,
+  Tests_LocaleCoverage_LocaleCoverage_CodeCopyright,
+  Tests_LocaleCoverage_LocaleCoverage_CodeCopyrightEntry,
   Tests_LocaleCoverage_LocaleCoverage_CodeDeclared,
+  Tests_LocaleCoverage_LocaleCoverage_CodeJsonPath,
+  Tests_LocaleCoverage_LocaleCoverage_CopyrightMessage,
+  Tests_LocaleCoverage_LocaleCoverage_CopyrightMissing,
   Tests_LocaleCoverage_LocaleCoverage_CurrentBundleFile,
   Tests_LocaleCoverage_LocaleCoverage_CurrentBundleLocale,
+  Tests_LocaleCoverage_LocaleCoverage_CurrentCopyrightLocale,
   Tests_LocaleCoverage_LocaleCoverage_CurrentEntryLocale,
   Tests_LocaleCoverage_LocaleCoverage_CurrentLocale,
   Tests_LocaleCoverage_LocaleCoverage_Declared,
@@ -34,6 +42,12 @@ import type {
   Tests_LocaleCoverage_LocaleCoverage_EntryMissing,
   Tests_LocaleCoverage_LocaleCoverage_ExplicitLocales,
   Tests_LocaleCoverage_LocaleCoverage_Files,
+  Tests_LocaleCoverage_LocaleCoverage_FooterBundle,
+  Tests_LocaleCoverage_LocaleCoverage_FooterCopyright,
+  Tests_LocaleCoverage_LocaleCoverage_FooterCopyrightEntry,
+  Tests_LocaleCoverage_LocaleCoverage_FooterJsonPath,
+  Tests_LocaleCoverage_LocaleCoverage_HasCodeCopyright,
+  Tests_LocaleCoverage_LocaleCoverage_HasFooterCopyright,
   Tests_LocaleCoverage_LocaleCoverage_Locale,
   Tests_LocaleCoverage_LocaleCoverage_LocaleConfigs,
   Tests_LocaleCoverage_LocaleCoverage_LocaleEntry,
@@ -205,6 +219,37 @@ describe('locale coverage', () => {
       ].join('\n');
 
       strictEqual(bundleMissing.length, 0, bundleMessage);
+
+      return;
+    });
+
+    it(`'${demoName}' localizes footer copyright for every deep locale`, async () => {
+      const copyrightMissing: Tests_LocaleCoverage_LocaleCoverage_CopyrightMissing = [];
+
+      for (const locale of deepLocales) {
+        const currentCopyrightLocale: Tests_LocaleCoverage_LocaleCoverage_CurrentCopyrightLocale = locale;
+        const footerJsonPath: Tests_LocaleCoverage_LocaleCoverage_FooterJsonPath = resolve(getDemoRoot(demoName), 'i18n', currentCopyrightLocale, 'docusaurus-theme-nova', 'footer.json');
+        const codeJsonPath: Tests_LocaleCoverage_LocaleCoverage_CodeJsonPath = resolve(getDemoRoot(demoName), 'i18n', currentCopyrightLocale, 'code.json');
+        const footerBundle: Tests_LocaleCoverage_LocaleCoverage_FooterBundle = JSON.parse(await readFile(footerJsonPath, 'utf-8')) as Tests_LocaleCoverage_LocaleCoverage_FooterBundle;
+        const codeBundle: Tests_LocaleCoverage_LocaleCoverage_CodeBundle = JSON.parse(await readFile(codeJsonPath, 'utf-8')) as Tests_LocaleCoverage_LocaleCoverage_CodeBundle;
+        const footerCopyrightEntry: Tests_LocaleCoverage_LocaleCoverage_FooterCopyrightEntry = footerBundle['copyright'];
+        const codeCopyrightEntry: Tests_LocaleCoverage_LocaleCoverage_CodeCopyrightEntry = codeBundle['theme.footer.copyright'];
+        const footerCopyright: Tests_LocaleCoverage_LocaleCoverage_FooterCopyright = (footerCopyrightEntry !== undefined) ? footerCopyrightEntry['message'] : undefined;
+        const codeCopyright: Tests_LocaleCoverage_LocaleCoverage_CodeCopyright = (codeCopyrightEntry !== undefined) ? codeCopyrightEntry['message'] : undefined;
+        const hasFooterCopyright: Tests_LocaleCoverage_LocaleCoverage_HasFooterCopyright = (footerCopyright !== undefined) && (footerCopyright.trim() !== '');
+        const hasCodeCopyright: Tests_LocaleCoverage_LocaleCoverage_HasCodeCopyright = (codeCopyright !== undefined) && (codeCopyright.trim() !== '');
+
+        if (hasFooterCopyright === false && hasCodeCopyright === false) {
+          copyrightMissing.push(`  - i18n/${currentCopyrightLocale} (missing footer.json "copyright" and code.json "theme.footer.copyright")`);
+        }
+      }
+
+      const copyrightMessage: Tests_LocaleCoverage_LocaleCoverage_CopyrightMessage = [
+        `'${demoName}' is missing localized footer copyright in ${copyrightMissing.length} deep locale(s):`,
+        ...copyrightMissing,
+      ].join('\n');
+
+      strictEqual(copyrightMissing.length, 0, copyrightMessage);
 
       return;
     });

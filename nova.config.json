@@ -488,7 +488,8 @@
   },
   "agents": [
     "claude-code",
-    "codex"
+    "codex",
+    "gemini"
   ],
   "recipes": {
     "docker": {
@@ -1012,6 +1013,9 @@
         "nova-demos-tool-testkit",
         "nova-demos-project"
       ]
+    },
+    "coverage": {
+      "minimum": 75
     },
     "lockStepVersioning": true,
     "runWorkspaces": {

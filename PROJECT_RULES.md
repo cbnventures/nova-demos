@@ -107,16 +107,16 @@ Workspace concurrency and the run cache are set in `nova.config.json` under `set
 
 Every demo app exposes the same script structure, with a demo-specific `portless` name (`dev-nova-demo-<preset>` / `prod-nova-demo-<preset>`):
 
-| Script                                                                                       | What it does                                                            |
-|----------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| `dev` / `dev:start`                                                                          | `portless` on port 3000, `docusaurus start --host 0.0.0.0`              |
-| `prod` / `prod:serve`                                                                        | `portless` on port 3000, `docusaurus serve --host 0.0.0.0`              |
-| `build` / `build:build`                                                                      | Select locales through `scripts/build.mjs`, then run `docusaurus build` |
-| `i18n` / `i18n:sync` / `i18n:check` / `i18n:coverage`                                        | `theme-nova i18n` commands                                              |
-| `check:lint` / `check:types-app` / `check:types-config` / `check:types-tests` / `check:test` | ESLint, Nova type-check (app, config, and tests projects), `vitest run` |
-| `clean:build` / `clean:clear`                                                                | Remove `./build`, then `docusaurus clear`                               |
+| Script                                                                                           | What it does                                                                       |
+|--------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| `dev` / `dev:start`                                                                              | `portless` on port 3000, `docusaurus start --host 0.0.0.0`                         |
+| `prod` / `prod:serve`                                                                            | `portless` on port 3000, `docusaurus serve --host 0.0.0.0`                         |
+| `build` / `build:build`                                                                          | Select locales through `scripts/build.mjs`, then run `docusaurus build`            |
+| `i18n` / `i18n:sync` / `i18n:check` / `i18n:coverage`                                            | `theme-nova i18n` commands                                                         |
+| `check:lint` / `check:types-app` / `check:types-config` / `check:types-tests` / `check:coverage` | ESLint, Nova type-check (app, config, and tests projects), `vitest run --coverage` |
+| `clean:build` / `clean:clear`                                                                    | Remove `./build`, then `docusaurus clear`                                          |
 
-`packages/demos-testkit` exposes only `check` and its `check:*` sub-scripts (lint, type-check for tests and config projects, and `vitest run`); it ships no site, so it has no `dev`, `build`, `prod`, or `deploy` script.
+`packages/demos-testkit` exposes only `check` and its `check:*` sub-scripts (lint, type-check for tests and config projects, and `vitest run --coverage`); it ships no site, so it has no `dev`, `build`, `prod`, or `deploy` script.
 
 `apps/website` exposes Astro `dev`, `prod` (`astro preview`), `check` (including `astro check`), `build`, and `clean` lifecycles. Its workspace build stays at `apps/website/build/`; Nova assembles that output into `build/website/` for publication.
 
@@ -222,7 +222,7 @@ The root is a plain npm-workspaces monorepo (`apps/*`, `packages/*`) with Nova d
 | Astro website build   | Astro emits the repository site to `apps/website/build/`; a failed check or build stops artifact assembly and publication                                                 |
 | Markdown links        | `onBrokenMarkdownLinks: 'warn'`, `onBrokenMarkdownImages: 'throw'`                                                                                                        |
 | Type checking         | `nova utility type-check` per tsconfig project (app, tests, config, scripts) — a non-zero exit fails `check`                                                              |
-| Self-check tests      | Shared suites from `@cbnventures/nova/rules/vitest` run per workspace via Vitest; failures fail `check:test`                                                              |
+| Self-check tests      | Shared suites from `@cbnventures/nova/rules/vitest` run per workspace via Vitest; failures fail `check:coverage`                                                          |
 | Cross-demo tests      | `demos-testkit` asserts equality between demos' structures and preset surfaces (`node:assert/strict`); any mismatch fails the suite with a diff-style message             |
 | Nova workspace tasks  | Non-persistent tasks (`build`, `check`, `deploy`, `clean`) propagate non-zero exit codes; `check` depends on dependency builds, and `deploy` depends on checks and builds |
 | Publish workflow      | The generated workflow rejects missing, empty, escaping, recursive, broken, or sensitive artifact contents before upload and Cloudflare deployment                        |

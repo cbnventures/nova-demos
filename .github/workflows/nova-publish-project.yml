@@ -86,6 +86,69 @@ jobs:
           npm run build -- --workspace nova-demos-app-website --artifact website
         working-directory: "${{ env.ROOT_DIR }}"
 
+      - name: "Write coverage badge"
+        timeout-minutes: 60
+        env:
+          BADGE_PATH: "coverage-badge/coverage.json"
+        run: |
+          node --input-type=module <<'NODE'
+          import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+          import { dirname, join } from 'node:path';
+
+          const summaryPaths = [];
+          const visit = (directory) => {
+            for (const entry of readdirSync(directory, { withFileTypes: true })) {
+              if (entry.name === 'node_modules' || entry.name === '.git') {
+                continue;
+              }
+
+              const entryPath = join(directory, entry.name);
+
+              if (entry.isDirectory() === true) {
+                visit(entryPath);
+              } else if (entry.name === 'coverage-summary.json' && directory.endsWith('coverage') === true) {
+                summaryPaths.push(entryPath);
+              }
+            }
+          };
+
+          visit('.');
+
+          let covered = 0;
+          let total = 0;
+
+          for (const summaryPath of summaryPaths) {
+            const lines = JSON.parse(readFileSync(summaryPath, 'utf-8'))['total']['lines'];
+
+            covered += lines['covered'];
+            total += lines['total'];
+          }
+
+          if (total === 0) {
+            console.log('No coverage summaries were found, so no coverage badge was written.');
+            process.exit(0);
+          }
+
+          const percent = Math.floor((covered / total) * 1000) / 10;
+          const colors = [[90, 'brightgreen'], [80, 'green'], [70, 'yellowgreen'], [60, 'yellow'], [50, 'orange']];
+          const match = colors.find((entry) => percent >= entry[0]);
+          const color = (match === undefined) ? 'red' : match[1];
+
+          mkdirSync(dirname(process.env.BADGE_PATH), { recursive: true });
+          writeFileSync(process.env.BADGE_PATH, JSON.stringify({ schemaVersion: 1, label: 'coverage', message: percent + '%', color }) + String.fromCharCode(10));
+          console.log('Wrote a ' + percent + '% coverage badge to ' + process.env.BADGE_PATH + '.');
+          NODE
+        working-directory: "${{ env.ROOT_DIR }}"
+
+      - name: "Upload coverage badge"
+        uses: "actions/upload-artifact@v7"
+        timeout-minutes: 60
+        with:
+          name: "coverage-badge"
+          retention-days: 1
+          if-no-files-found: "ignore"
+          path: "coverage-badge/coverage.json"
+
       - name: "Validate build artifacts"
         timeout-minutes: 60
         run: |
@@ -248,9 +311,19 @@ jobs:
             fi
           }
 
+          check_nova_required() {
+            if [[ -z "$2" ]]; then
+              printf '::error::%s is empty or not set; set it in the repository settings.\n' "$1"
+              NOVA_PLACEHOLDER_FOUND="true"
+            fi
+          }
+
           check_nova_placeholder "PROJECT_CLOUDFLARE_ACCOUNT_ID" "$PROJECT_CLOUDFLARE_ACCOUNT_ID"
+          check_nova_required "PROJECT_CLOUDFLARE_ACCOUNT_ID" "$PROJECT_CLOUDFLARE_ACCOUNT_ID"
           check_nova_placeholder "PROJECT_CLOUDFLARE_DEPLOY_TOKEN" "$PROJECT_CLOUDFLARE_DEPLOY_TOKEN"
+          check_nova_required "PROJECT_CLOUDFLARE_DEPLOY_TOKEN" "$PROJECT_CLOUDFLARE_DEPLOY_TOKEN"
           check_nova_placeholder "WEBSITE_CLOUDFLARE_PROJECT_NAME" "$WEBSITE_CLOUDFLARE_PROJECT_NAME"
+          check_nova_required "WEBSITE_CLOUDFLARE_PROJECT_NAME" "$WEBSITE_CLOUDFLARE_PROJECT_NAME"
 
           if [[ "$NOVA_PLACEHOLDER_FOUND" == "true" ]]; then
             exit 1
@@ -301,9 +374,82 @@ jobs:
             printf "summary_detail_0=%s\\n" "$NOVA_SUMMARY_ROW_0_DETAIL"
           } >> "$GITHUB_OUTPUT"
 
+  publish-coverage-badge:
+    needs: "build"
+    runs-on: "ubuntu-24.04"
+    timeout-minutes: 60
+    permissions:
+      contents: "write"
+    outputs:
+      summary_work_0: "${{ steps.nova-summary.outputs.summary_work_0 }}"
+      summary_workspace_0: "${{ steps.nova-summary.outputs.summary_workspace_0 }}"
+      summary_destination_0: "${{ steps.nova-summary.outputs.summary_destination_0 }}"
+      summary_detail_0: "${{ steps.nova-summary.outputs.summary_detail_0 }}"
+    steps:
+      - name: "Checkout repository"
+        uses: "actions/checkout@v7"
+        timeout-minutes: 5
+
+      - name: "Download coverage badge"
+        uses: "actions/download-artifact@v8"
+        timeout-minutes: 60
+        continue-on-error: true
+        with:
+          name: "coverage-badge"
+          path: "coverage-badge"
+
+      - name: "Push coverage badge"
+        if: "${{ env.PUBLISH == 'true' }}"
+        timeout-minutes: 60
+        run: |
+          if [ ! -f coverage-badge/coverage.json ]; then
+            echo "[Badge] No coverage badge was built, so the badges branch is unchanged."
+            exit 0
+          fi
+
+          cp coverage-badge/coverage.json "$RUNNER_TEMP/coverage.json"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads origin badges > /dev/null; then
+            git fetch --depth=1 origin badges
+            git checkout -B badges FETCH_HEAD
+          else
+            git switch --orphan badges
+          fi
+
+          cp "$RUNNER_TEMP/coverage.json" coverage.json
+          git add coverage.json
+
+          if git diff --cached --quiet; then
+            echo "[Badge] The coverage badge is already up to date."
+            exit 0
+          fi
+
+          git commit -m "Update coverage badge"
+          git push origin badges
+
+      - name: "Expose Nova summary rows"
+        id: "nova-summary"
+        if: "${{ always() }}"
+        timeout-minutes: 5
+        env:
+          NOVA_SUMMARY_ROW_0_WORK: "Publish coverage badge"
+          NOVA_SUMMARY_ROW_0_WORKSPACE: "-"
+          NOVA_SUMMARY_ROW_0_DESTINATION: "badges branch"
+          NOVA_SUMMARY_ROW_0_DETAIL: "${{ github.event.release.tag_name || github.ref_name }}"
+        run: |
+          {
+            printf "summary_work_0=%s\\n" "$NOVA_SUMMARY_ROW_0_WORK"
+            printf "summary_workspace_0=%s\\n" "$NOVA_SUMMARY_ROW_0_WORKSPACE"
+            printf "summary_destination_0=%s\\n" "$NOVA_SUMMARY_ROW_0_DESTINATION"
+            printf "summary_detail_0=%s\\n" "$NOVA_SUMMARY_ROW_0_DETAIL"
+          } >> "$GITHUB_OUTPUT"
+
   summary:
     name: "Nova report"
-    needs: ["build", "publish-cloudflare-pages-apps-website"]
+    needs: ["build", "publish-cloudflare-pages-apps-website", "publish-coverage-badge"]
     runs-on: "ubuntu-24.04"
     timeout-minutes: 5
     permissions:
@@ -315,7 +461,7 @@ jobs:
         env:
           NOVA_SUMMARY_PROJECT: "${{ github.repository }}"
           NOVA_SUMMARY_PUBLISH: "${{ env.PUBLISH || 'false' }}"
-          NOVA_SUMMARY_VERSION: "${{ github.event.release.tag_name || inputs.tag || github.event.workflow_run.head_branch || github.ref || github.sha }}"
+          NOVA_SUMMARY_VERSION: "${{ github.event.release.tag_name || github.event.workflow_run.head_branch || github.ref || github.sha }}"
           NOVA_SUMMARY_ROW_0_WORK: "Check project"
           NOVA_SUMMARY_ROW_0_WORK_OUTPUT: "${{ needs['build'].outputs.summary_work_0 || '' }}"
           NOVA_SUMMARY_ROW_0_WORKSPACE: "nova-demos-app-website"
@@ -345,8 +491,18 @@ jobs:
           NOVA_SUMMARY_ROW_2_DETAIL_OUTPUT: "${{ needs['publish-cloudflare-pages-apps-website'].outputs.summary_detail_0 || '' }}"
           NOVA_SUMMARY_ROW_2_RESULT: "${{ needs['publish-cloudflare-pages-apps-website'].result }}"
           NOVA_SUMMARY_ROW_2_PUBLISH: "true"
+          NOVA_SUMMARY_ROW_3_WORK: "Publish coverage badge"
+          NOVA_SUMMARY_ROW_3_WORK_OUTPUT: "${{ needs['publish-coverage-badge'].outputs.summary_work_0 || '' }}"
+          NOVA_SUMMARY_ROW_3_WORKSPACE: "-"
+          NOVA_SUMMARY_ROW_3_WORKSPACE_OUTPUT: "${{ needs['publish-coverage-badge'].outputs.summary_workspace_0 || '' }}"
+          NOVA_SUMMARY_ROW_3_DESTINATION: "badges branch"
+          NOVA_SUMMARY_ROW_3_DESTINATION_OUTPUT: "${{ needs['publish-coverage-badge'].outputs.summary_destination_0 || '' }}"
+          NOVA_SUMMARY_ROW_3_DETAIL_OUTPUT: "${{ needs['publish-coverage-badge'].outputs.summary_detail_0 || '' }}"
+          NOVA_SUMMARY_ROW_3_RESULT: "${{ needs['publish-coverage-badge'].result }}"
+          NOVA_SUMMARY_ROW_3_PUBLISH: "true"
           NOVA_SUMMARY_JOB_0_RESULT: "${{ needs['build'].result }}"
           NOVA_SUMMARY_JOB_1_RESULT: "${{ needs['publish-cloudflare-pages-apps-website'].result }}"
+          NOVA_SUMMARY_JOB_2_RESULT: "${{ needs['publish-coverage-badge'].result }}"
         run: |
           set -euo pipefail
 
@@ -511,8 +667,44 @@ jobs:
           printf -v NOVA_SUMMARY_ROW "| %s | %s | %s | %s |\\n" "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"
           NOVA_SUMMARY_ROWS+="$NOVA_SUMMARY_ROW"
 
+          NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_3_WORK_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_WORK" ]]; then
+            NOVA_SUMMARY_WORK="$NOVA_SUMMARY_ROW_3_WORK"
+          fi
+
+          NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_3_WORKSPACE_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_WORKSPACE" ]]; then
+            NOVA_SUMMARY_WORKSPACE="$NOVA_SUMMARY_ROW_3_WORKSPACE"
+          fi
+
+          NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_3_DESTINATION_OUTPUT"
+          if [[ -z "$NOVA_SUMMARY_DESTINATION" ]]; then
+            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_ROW_3_DESTINATION"
+          fi
+
+          NOVA_SUMMARY_DETAIL="$NOVA_SUMMARY_ROW_3_DETAIL_OUTPUT"
+          if [[ -n "$NOVA_SUMMARY_DETAIL" ]]; then
+            NOVA_SUMMARY_DESTINATION="$NOVA_SUMMARY_DESTINATION · $NOVA_SUMMARY_DETAIL"
+          fi
+
+          NOVA_SUMMARY_ROW_RESULT="$NOVA_SUMMARY_ROW_3_RESULT"
+          count_summary_result "$NOVA_SUMMARY_ROW_RESULT"
+          NOVA_SUMMARY_RESULT="$(format_summary_result "$NOVA_SUMMARY_ROW_RESULT")"
+          if [[ "$NOVA_SUMMARY_ROW_3_PUBLISH" == "true" && "$NOVA_SUMMARY_PUBLISH" != "true" ]]; then
+            NOVA_SUMMARY_RESULT="🧪 dry run ($NOVA_SUMMARY_RESULT)"
+          fi
+
+          NOVA_SUMMARY_WORK="$(sanitize_summary_value "$NOVA_SUMMARY_WORK")"
+          NOVA_SUMMARY_WORKSPACE="$(sanitize_summary_value "$NOVA_SUMMARY_WORKSPACE")"
+          NOVA_SUMMARY_DESTINATION="$(sanitize_summary_value "$NOVA_SUMMARY_DESTINATION")"
+          NOVA_SUMMARY_RESULT="$(sanitize_summary_value "$NOVA_SUMMARY_RESULT")"
+
+          printf -v NOVA_SUMMARY_ROW "| %s | %s | %s | %s |\\n" "$NOVA_SUMMARY_WORK" "$NOVA_SUMMARY_WORKSPACE" "$NOVA_SUMMARY_DESTINATION" "$NOVA_SUMMARY_RESULT"
+          NOVA_SUMMARY_ROWS+="$NOVA_SUMMARY_ROW"
+
           count_job_result "$NOVA_SUMMARY_JOB_0_RESULT"
           count_job_result "$NOVA_SUMMARY_JOB_1_RESULT"
+          count_job_result "$NOVA_SUMMARY_JOB_2_RESULT"
 
           if (( NOVA_SUMMARY_JOBS_FAILED > 0 )); then
             NOVA_SUMMARY_STATUS='❌ Failed'

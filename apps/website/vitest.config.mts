@@ -1,3 +1,4 @@
+import { VitestCoverage } from '@cbnventures/nova/toolkit';
 import { defineConfig } from 'vitest/config';
 
 /**
@@ -10,6 +11,7 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
   test: {
+    coverage: VitestCoverage.options(),
     include: [
       'src/**/*.test.ts',
       'tests/**/*.test.ts',

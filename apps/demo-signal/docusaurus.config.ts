@@ -7,7 +7,15 @@ import type { DocusaurusNovaConfig } from '@cbnventures/docusaurus-preset-nova/t
  *
  * @since 2026.10.1
  */
-const identity = new NovaIdentity().forDocs();
+const identity = new NovaIdentity().forDocsWithDefaults({
+  title: 'Signal',
+  tagline: 'Find the signal.',
+  url: 'https://signal-demo.nova.cbnventures.io',
+  baseUrl: '/',
+  organizationName: 'cbnventures',
+  projectName: 'demo-signal',
+  metaDescription: 'Theme preset demo for @cbnventures/docusaurus-preset-nova.',
+});
 
 /**
  * Docusaurus Configuration.
@@ -24,7 +32,7 @@ const config: DocusaurusNovaConfig = {
   // Deployment.
   url: 'https://signal-demo.nova.cbnventures.io',
   baseUrl: '/',
-  organizationName: identity['organizationName'] ?? 'cbnventures',
+  organizationName: identity['organizationName'],
   projectName: 'demo-signal',
   deploymentBranch: undefined,
   githubHost: undefined,
@@ -62,7 +70,7 @@ const config: DocusaurusNovaConfig = {
       attributes: {
         rel: 'apple-touch-icon',
         sizes: '180x180',
-        href: `${identity['baseUrl'] ?? '/'}apple-touch-icon.png`,
+        href: `${identity['baseUrl']}apple-touch-icon.png`,
       },
     },
     {
@@ -71,7 +79,7 @@ const config: DocusaurusNovaConfig = {
         rel: 'icon',
         type: 'image/png',
         sizes: '96x96',
-        href: `${identity['baseUrl'] ?? '/'}favicon-96x96.png`,
+        href: `${identity['baseUrl']}favicon-96x96.png`,
       },
     },
     {
@@ -79,14 +87,14 @@ const config: DocusaurusNovaConfig = {
       attributes: {
         rel: 'icon',
         type: 'image/svg+xml',
-        href: `${identity['baseUrl'] ?? '/'}favicon.svg`,
+        href: `${identity['baseUrl']}favicon.svg`,
       },
     },
     {
       tagName: 'link',
       attributes: {
         rel: 'manifest',
-        href: `${identity['baseUrl'] ?? '/'}site.webmanifest`,
+        href: `${identity['baseUrl']}site.webmanifest`,
       },
     },
   ],

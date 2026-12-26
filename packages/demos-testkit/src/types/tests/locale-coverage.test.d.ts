@@ -101,6 +101,32 @@ export type Tests_LocaleCoverage_LocaleCoverage_CurrentBundleFile = string;
 
 export type Tests_LocaleCoverage_LocaleCoverage_BundleMessage = string;
 
+export type Tests_LocaleCoverage_LocaleCoverage_CopyrightMissing = string[];
+
+export type Tests_LocaleCoverage_LocaleCoverage_CurrentCopyrightLocale = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_FooterJsonPath = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_CodeJsonPath = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_FooterBundle = Record<string, Record<string, string>>;
+
+export type Tests_LocaleCoverage_LocaleCoverage_CodeBundle = Record<string, Record<string, string>>;
+
+export type Tests_LocaleCoverage_LocaleCoverage_FooterCopyrightEntry = Record<string, string> | undefined;
+
+export type Tests_LocaleCoverage_LocaleCoverage_CodeCopyrightEntry = Record<string, string> | undefined;
+
+export type Tests_LocaleCoverage_LocaleCoverage_FooterCopyright = string | undefined;
+
+export type Tests_LocaleCoverage_LocaleCoverage_CodeCopyright = string | undefined;
+
+export type Tests_LocaleCoverage_LocaleCoverage_HasFooterCopyright = boolean;
+
+export type Tests_LocaleCoverage_LocaleCoverage_HasCodeCopyright = boolean;
+
+export type Tests_LocaleCoverage_LocaleCoverage_CopyrightMessage = string;
+
 export type Tests_LocaleCoverage_LocaleCoverage_Baseline = string[];
 
 export type Tests_LocaleCoverage_LocaleCoverage_BaselineDeclared = string[];

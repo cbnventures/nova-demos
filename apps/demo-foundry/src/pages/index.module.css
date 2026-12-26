@@ -180,6 +180,12 @@
   line-height: 1.75;
   color: var(--nova-color-text);
   white-space: pre;
+
+  /*! rtl:begin:ignore */
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: isolate;
+  /*! rtl:end:ignore */
 }
 
 /* ============================

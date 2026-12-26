@@ -1,6 +1,7 @@
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { VitestCoverage } from '@cbnventures/nova/toolkit';
 import { defineConfig } from 'vitest/config';
 
 /**
@@ -27,6 +28,7 @@ export default defineConfig({
     },
   },
   test: {
+    coverage: VitestCoverage.options(),
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/tests/**/*.test.ts'],
     globals: false,

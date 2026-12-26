@@ -1,5 +1,10 @@
 # nova-demos-tool-testkit
 
+## 2026.12.4
+
+### UPDATED
+- Nova and Docusaurus Preset Nova to 0.70.2, verifying localized footer copyright coverage across locales.
+
 ## 2026.12.3
 
 ### UPDATED
