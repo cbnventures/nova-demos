@@ -1,5 +1,10 @@
 # demo-sentinel
 
+## 2027.1.0
+
+### UPDATED
+- Nova and Docusaurus Preset Nova to 0.71.1.
+
 ## 2026.12.4
 
 ### UPDATED
