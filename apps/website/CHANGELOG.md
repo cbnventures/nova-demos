@@ -1,5 +1,11 @@
 # nova-demos-app-website
 
+## 2027.1.1
+
+### UPDATED
+- Copyright years to 2026-2027.
+- Nova to 0.71.2.
+
 ## 2027.1.0
 
 ### UPDATED

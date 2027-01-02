@@ -1,5 +1,16 @@
 # demo-envoy
 
+## 2027.1.1
+
+### UPDATED
+- Nova and Docusaurus Preset Nova to 0.71.2.
+
+### FIXED
+- Localized zh-Hans frontmatter tags normalized to canonical English tag slugs.
+
+### ADDED
+- Arabic (ar) and Chinese (zh) search indexing with @node-rs/jieba.
+
 ## 2027.1.0
 
 ### UPDATED

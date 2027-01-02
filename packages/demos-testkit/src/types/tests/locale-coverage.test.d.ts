@@ -27,6 +27,13 @@ export type Tests_LocaleCoverage_LocaleConfigsByDemo = Map<string, Record<string
 export type Tests_LocaleCoverage_DefaultLocaleByDemo = Map<string, string>;
 
 /**
+ * Tests - Locale Coverage - Search Config By Demo.
+ *
+ * @since 2027.1.1
+ */
+export type Tests_LocaleCoverage_SearchConfigByDemo = Map<string, Record<string, unknown>>;
+
+/**
  * Tests - Locale Coverage - Config.
  *
  * @since 2026.8.0
@@ -39,6 +46,38 @@ export type Tests_LocaleCoverage_Config = Record<string, unknown>;
  * @since 2026.8.0
  */
 export type Tests_LocaleCoverage_I18n = Record<string, unknown>;
+
+/**
+ * Tests - Locale Coverage - Presets.
+ *
+ * @since 2027.1.1
+ */
+export type Tests_LocaleCoverage_Presets = [string, Record<string, unknown>][];
+
+export type Tests_LocaleCoverage_PresetEntry = [string, Record<string, unknown>] | undefined;
+
+export type Tests_LocaleCoverage_PresetOptions = Record<string, unknown>;
+
+export type Tests_LocaleCoverage_SearchConfig = Record<string, unknown>;
+
+/**
+ * Tests - Locale Coverage - Extract Frontmatter Tags.
+ *
+ * @since 2027.1.1
+ */
+export type Tests_LocaleCoverage_ExtractFrontmatterTags_FileContent = string;
+
+export type Tests_LocaleCoverage_ExtractFrontmatterTags_Returns = string[];
+
+export type Tests_LocaleCoverage_ExtractFrontmatterTags_Lines = string[];
+
+export type Tests_LocaleCoverage_ExtractFrontmatterTags_Tags = string[];
+
+export type Tests_LocaleCoverage_ExtractFrontmatterTags_InFrontmatter = boolean;
+
+export type Tests_LocaleCoverage_ExtractFrontmatterTags_InTags = boolean;
+
+export type Tests_LocaleCoverage_ExtractFrontmatterTags_Line = string;
 
 /**
  * Tests - Locale Coverage - Deep Locales.
@@ -130,3 +169,47 @@ export type Tests_LocaleCoverage_LocaleCoverage_CopyrightMessage = string;
 export type Tests_LocaleCoverage_LocaleCoverage_Baseline = string[];
 
 export type Tests_LocaleCoverage_LocaleCoverage_BaselineDeclared = string[];
+
+export type Tests_LocaleCoverage_LocaleCoverage_SearchConfig = Record<string, unknown>;
+
+export type Tests_LocaleCoverage_LocaleCoverage_SearchLanguages = string[];
+
+export type Tests_LocaleCoverage_LocaleCoverage_RequiredSearchLanguages = string[];
+
+export type Tests_LocaleCoverage_LocaleCoverage_SearchLanguageMissing = string[];
+
+export type Tests_LocaleCoverage_LocaleCoverage_SearchMessage = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagFiles = string[];
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagMismatches = string[];
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagCurrentLocale = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagPrefixDocsCurrent = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagPrefixDocsVersion = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagPrefixBlog = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagCurrentFile = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagSourcePath = string | undefined;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagDocsCurrentRelativePath = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagDocsVersionRelativePath = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagBlogRelativePath = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagLocalizedPath = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagSourceContent = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagLocalizedContent = string;
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagSourceTags = string[];
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagLocalizedTags = string[];
+
+export type Tests_LocaleCoverage_LocaleCoverage_TagMessage = string;

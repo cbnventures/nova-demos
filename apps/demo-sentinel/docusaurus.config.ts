@@ -280,7 +280,11 @@ const config: DocusaurusNovaConfig = {
         indexPages: true,
         docsRouteBasePath: 'docs',
         hashed: true,
-        language: ['en'],
+        language: [
+          'en',
+          'ar',
+          'zh',
+        ],
         highlightSearchTermsOnTargetPage: true,
         searchBarShortcutKeymap: 'mod+k',
         searchResultLimits: 8,

@@ -1,6 +1,6 @@
 {
   "name": "nova-demos-app-website",
-  "version": "2027.1.0",
+  "version": "2027.1.1",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -24,7 +24,7 @@
     "node": "^22 || ^24 || ^26"
   },
   "dependencies": {
-    "@cbnventures/nova": "0.71.1",
+    "@cbnventures/nova": "0.71.2",
     "astro": "7.5.1",
     "cookie": "2.0.1"
   },

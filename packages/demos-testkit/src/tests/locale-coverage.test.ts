@@ -1,4 +1,5 @@
 import { deepStrictEqual, strictEqual } from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -17,6 +18,13 @@ import type {
   Tests_LocaleCoverage_DeepLocales,
   Tests_LocaleCoverage_DefaultLocaleByDemo,
   Tests_LocaleCoverage_DemoNames,
+  Tests_LocaleCoverage_ExtractFrontmatterTags_FileContent,
+  Tests_LocaleCoverage_ExtractFrontmatterTags_InFrontmatter,
+  Tests_LocaleCoverage_ExtractFrontmatterTags_InTags,
+  Tests_LocaleCoverage_ExtractFrontmatterTags_Line,
+  Tests_LocaleCoverage_ExtractFrontmatterTags_Lines,
+  Tests_LocaleCoverage_ExtractFrontmatterTags_Returns,
+  Tests_LocaleCoverage_ExtractFrontmatterTags_Tags,
   Tests_LocaleCoverage_I18n,
   Tests_LocaleCoverage_LocaleConfigsByDemo,
   Tests_LocaleCoverage_LocaleCoverage_Baseline,
@@ -53,8 +61,35 @@ import type {
   Tests_LocaleCoverage_LocaleCoverage_LocaleEntry,
   Tests_LocaleCoverage_LocaleCoverage_Message,
   Tests_LocaleCoverage_LocaleCoverage_Missing,
+  Tests_LocaleCoverage_LocaleCoverage_RequiredSearchLanguages,
   Tests_LocaleCoverage_LocaleCoverage_RtlLocaleConfigs,
   Tests_LocaleCoverage_LocaleCoverage_RtlLocaleEntry,
+  Tests_LocaleCoverage_LocaleCoverage_SearchConfig,
+  Tests_LocaleCoverage_LocaleCoverage_SearchLanguageMissing,
+  Tests_LocaleCoverage_LocaleCoverage_SearchLanguages,
+  Tests_LocaleCoverage_LocaleCoverage_SearchMessage,
+  Tests_LocaleCoverage_LocaleCoverage_TagBlogRelativePath,
+  Tests_LocaleCoverage_LocaleCoverage_TagCurrentFile,
+  Tests_LocaleCoverage_LocaleCoverage_TagCurrentLocale,
+  Tests_LocaleCoverage_LocaleCoverage_TagDocsCurrentRelativePath,
+  Tests_LocaleCoverage_LocaleCoverage_TagDocsVersionRelativePath,
+  Tests_LocaleCoverage_LocaleCoverage_TagFiles,
+  Tests_LocaleCoverage_LocaleCoverage_TagLocalizedContent,
+  Tests_LocaleCoverage_LocaleCoverage_TagLocalizedPath,
+  Tests_LocaleCoverage_LocaleCoverage_TagLocalizedTags,
+  Tests_LocaleCoverage_LocaleCoverage_TagMessage,
+  Tests_LocaleCoverage_LocaleCoverage_TagMismatches,
+  Tests_LocaleCoverage_LocaleCoverage_TagPrefixBlog,
+  Tests_LocaleCoverage_LocaleCoverage_TagPrefixDocsCurrent,
+  Tests_LocaleCoverage_LocaleCoverage_TagPrefixDocsVersion,
+  Tests_LocaleCoverage_LocaleCoverage_TagSourceContent,
+  Tests_LocaleCoverage_LocaleCoverage_TagSourcePath,
+  Tests_LocaleCoverage_LocaleCoverage_TagSourceTags,
+  Tests_LocaleCoverage_PresetEntry,
+  Tests_LocaleCoverage_PresetOptions,
+  Tests_LocaleCoverage_Presets,
+  Tests_LocaleCoverage_SearchConfig,
+  Tests_LocaleCoverage_SearchConfigByDemo,
   Tests_LocaleCoverage_ThemeBundleFiles,
 } from '../types/tests/locale-coverage.test.d.ts';
 
@@ -62,16 +97,75 @@ const demoNames: Tests_LocaleCoverage_DemoNames = await discoverDemoNames();
 const declaredByDemo: Tests_LocaleCoverage_DeclaredByDemo = new Map();
 const localeConfigsByDemo: Tests_LocaleCoverage_LocaleConfigsByDemo = new Map();
 const defaultLocaleByDemo: Tests_LocaleCoverage_DefaultLocaleByDemo = new Map();
+const searchConfigByDemo: Tests_LocaleCoverage_SearchConfigByDemo = new Map();
 
 for (const demoName of demoNames) {
   const config: Tests_LocaleCoverage_Config = await loadDemoConfig(demoName);
   const i18n: Tests_LocaleCoverage_I18n = config['i18n'] as Tests_LocaleCoverage_I18n;
+  const presets: Tests_LocaleCoverage_Presets = config['presets'] as Tests_LocaleCoverage_Presets;
+  const presetEntry: Tests_LocaleCoverage_PresetEntry = presets[0];
+  const presetOptions: Tests_LocaleCoverage_PresetOptions = (presetEntry !== undefined) ? presetEntry[1] : {};
 
   declaredByDemo.set(demoName, (i18n['locales'] as Tests_LocaleCoverage_LocaleCoverage_Declared).slice().sort());
 
   localeConfigsByDemo.set(demoName, i18n['localeConfigs'] as Tests_LocaleCoverage_LocaleCoverage_LocaleConfigs);
 
   defaultLocaleByDemo.set(demoName, i18n['defaultLocale'] as Tests_LocaleCoverage_LocaleCoverage_Locale);
+
+  searchConfigByDemo.set(demoName, (presetOptions['search'] ?? {}) as Tests_LocaleCoverage_SearchConfig);
+}
+
+/**
+ * Tests - Locale Coverage - Extract Frontmatter Tags.
+ *
+ * Extracts the YAML frontmatter tags list from an MDX file without regex
+ * literals so cross-locale tag slug parity can be verified deterministically.
+ *
+ * @param {Tests_LocaleCoverage_ExtractFrontmatterTags_FileContent} fileContent - File content.
+ *
+ * @returns {Tests_LocaleCoverage_ExtractFrontmatterTags_Returns}
+ *
+ * @since 2027.1.1
+ */
+function extractFrontmatterTags(fileContent: Tests_LocaleCoverage_ExtractFrontmatterTags_FileContent): Tests_LocaleCoverage_ExtractFrontmatterTags_Returns {
+  const lines: Tests_LocaleCoverage_ExtractFrontmatterTags_Lines = fileContent.split('\n');
+  const tags: Tests_LocaleCoverage_ExtractFrontmatterTags_Tags = [];
+  let inFrontmatter: Tests_LocaleCoverage_ExtractFrontmatterTags_InFrontmatter = false;
+  let inTags: Tests_LocaleCoverage_ExtractFrontmatterTags_InTags = false;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line: Tests_LocaleCoverage_ExtractFrontmatterTags_Line = lines[i] ?? '';
+
+    if (i === 0 && line.trim() === '---') {
+      inFrontmatter = true;
+
+      continue;
+    }
+
+    if (inFrontmatter === false) {
+      break;
+    }
+
+    if (line.trim() === '---') {
+      break;
+    }
+
+    if (line.trim() === 'tags:') {
+      inTags = true;
+
+      continue;
+    }
+
+    if (inTags === true) {
+      if (line.startsWith('  - ') === true) {
+        tags.push(line.slice(4).trim());
+      } else {
+        inTags = false;
+      }
+    }
+  }
+
+  return tags;
 }
 
 /**
@@ -259,6 +353,81 @@ describe('locale coverage', () => {
       const baselineDeclared: Tests_LocaleCoverage_LocaleCoverage_BaselineDeclared = declaredByDemo.get(demoName) ?? [];
 
       deepStrictEqual(baselineDeclared, baseline);
+
+      return;
+    });
+
+    it(`'${demoName}' configures search languages for every deep locale`, () => {
+      const searchConfig: Tests_LocaleCoverage_LocaleCoverage_SearchConfig = searchConfigByDemo.get(demoName) ?? {};
+      const searchLanguages: Tests_LocaleCoverage_LocaleCoverage_SearchLanguages = (Array.isArray(searchConfig['language']) === true) ? searchConfig['language'] as Tests_LocaleCoverage_LocaleCoverage_SearchLanguages : [];
+      const requiredSearchLanguages: Tests_LocaleCoverage_LocaleCoverage_RequiredSearchLanguages = [
+        'en',
+        'ar',
+        'zh',
+      ];
+      const searchLanguageMissing: Tests_LocaleCoverage_LocaleCoverage_SearchLanguageMissing = requiredSearchLanguages.filter((code) => searchLanguages.includes(code) === false);
+      const searchMessage: Tests_LocaleCoverage_LocaleCoverage_SearchMessage = `'${demoName}' search.language is missing: ${searchLanguageMissing.join(', ')}`;
+
+      strictEqual(searchLanguageMissing.length, 0, searchMessage);
+
+      return;
+    });
+
+    it(`'${demoName}' preserves canonical frontmatter tags across every deep locale`, async () => {
+      const tagFiles: Tests_LocaleCoverage_LocaleCoverage_TagFiles = await listFiles(resolve(getDemoRoot(demoName), 'i18n'));
+      const tagMismatches: Tests_LocaleCoverage_LocaleCoverage_TagMismatches = [];
+
+      for (const locale of deepLocales) {
+        const tagCurrentLocale: Tests_LocaleCoverage_LocaleCoverage_TagCurrentLocale = locale;
+        const tagPrefixDocsCurrent: Tests_LocaleCoverage_LocaleCoverage_TagPrefixDocsCurrent = `${tagCurrentLocale}/docusaurus-plugin-content-docs/current/`;
+        const tagPrefixDocsVersion: Tests_LocaleCoverage_LocaleCoverage_TagPrefixDocsVersion = `${tagCurrentLocale}/docusaurus-plugin-content-docs/version-`;
+        const tagPrefixBlog: Tests_LocaleCoverage_LocaleCoverage_TagPrefixBlog = `${tagCurrentLocale}/docusaurus-plugin-content-blog/`;
+
+        for (const file of tagFiles) {
+          const tagCurrentFile: Tests_LocaleCoverage_LocaleCoverage_TagCurrentFile = file;
+
+          if (tagCurrentFile.endsWith('.mdx') === false && tagCurrentFile.endsWith('.md') === false) {
+            continue;
+          }
+
+          let tagSourcePath: Tests_LocaleCoverage_LocaleCoverage_TagSourcePath = undefined;
+
+          if (tagCurrentFile.startsWith(tagPrefixDocsCurrent) === true) {
+            const tagDocsCurrentRelativePath: Tests_LocaleCoverage_LocaleCoverage_TagDocsCurrentRelativePath = tagCurrentFile.slice(tagPrefixDocsCurrent.length);
+
+            tagSourcePath = resolve(getDemoRoot(demoName), 'docs', tagDocsCurrentRelativePath);
+          } else if (tagCurrentFile.startsWith(tagPrefixDocsVersion) === true) {
+            const tagDocsVersionRelativePath: Tests_LocaleCoverage_LocaleCoverage_TagDocsVersionRelativePath = tagCurrentFile.slice(`${tagCurrentLocale}/docusaurus-plugin-content-docs/`.length);
+
+            tagSourcePath = resolve(getDemoRoot(demoName), 'versioned_docs', tagDocsVersionRelativePath);
+          } else if (tagCurrentFile.startsWith(tagPrefixBlog) === true) {
+            const tagBlogRelativePath: Tests_LocaleCoverage_LocaleCoverage_TagBlogRelativePath = tagCurrentFile.slice(tagPrefixBlog.length);
+
+            tagSourcePath = resolve(getDemoRoot(demoName), 'blog', tagBlogRelativePath);
+          }
+
+          if (tagSourcePath === undefined || existsSync(tagSourcePath) === false) {
+            continue;
+          }
+
+          const tagLocalizedPath: Tests_LocaleCoverage_LocaleCoverage_TagLocalizedPath = resolve(getDemoRoot(demoName), 'i18n', tagCurrentFile);
+          const tagSourceContent: Tests_LocaleCoverage_LocaleCoverage_TagSourceContent = await readFile(tagSourcePath, 'utf-8');
+          const tagLocalizedContent: Tests_LocaleCoverage_LocaleCoverage_TagLocalizedContent = await readFile(tagLocalizedPath, 'utf-8');
+          const tagSourceTags: Tests_LocaleCoverage_LocaleCoverage_TagSourceTags = extractFrontmatterTags(tagSourceContent);
+          const tagLocalizedTags: Tests_LocaleCoverage_LocaleCoverage_TagLocalizedTags = extractFrontmatterTags(tagLocalizedContent);
+
+          if (JSON.stringify(tagLocalizedTags) !== JSON.stringify(tagSourceTags)) {
+            tagMismatches.push(`  - i18n/${tagCurrentFile}: expected [${tagSourceTags.join(', ')}] but found [${tagLocalizedTags.join(', ')}]`);
+          }
+        }
+      }
+
+      const tagMessage: Tests_LocaleCoverage_LocaleCoverage_TagMessage = [
+        `'${demoName}' has ${tagMismatches.length} translated file(s) with non-canonical frontmatter tags:`,
+        ...tagMismatches,
+      ].join('\n');
+
+      strictEqual(tagMismatches.length, 0, tagMessage);
 
       return;
     });

@@ -1,5 +1,14 @@
 # nova-demos-tool-testkit
 
+## 2027.1.1
+
+### UPDATED
+- Nova and Docusaurus Preset Nova to 0.71.2.
+- Copyright years to 2026-2027.
+
+### ADDED
+- Regression coverage for canonical English frontmatter tags in localized ar and zh-Hans content.
+
 ## 2027.1.0
 
 ### UPDATED

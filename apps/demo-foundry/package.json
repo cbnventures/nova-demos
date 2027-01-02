@@ -1,6 +1,6 @@
 {
   "name": "demo-foundry",
-  "version": "2027.1.0",
+  "version": "2027.1.1",
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -28,9 +28,10 @@
     "node": "^22 || ^24 || ^26"
   },
   "dependencies": {
-    "@cbnventures/docusaurus-preset-nova": "0.71.1",
-    "@cbnventures/nova": "0.71.1",
+    "@cbnventures/docusaurus-preset-nova": "0.71.2",
+    "@cbnventures/nova": "0.71.2",
     "@docusaurus/core": "3.10.2",
+    "@node-rs/jieba": "2.0.4",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
